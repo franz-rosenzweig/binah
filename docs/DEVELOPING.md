@@ -24,16 +24,17 @@ This is the page for working on Binah's code: how it's laid out, how the pieces 
 | `binah/golden.py` | anchors for grading prompts, and the agreement report |
 | `binah/benchmark.py`, `binah/benchgen.py` | scoring a sitting, and writing sealed forms |
 | `binah/speech.py` | transcription and the speech numbers |
+| `binah/write.py` | Write's routes under `/api/write`: the exercise library, finished pages as Moshe sheets, drafts and ink in progress, Read aloud, and today's page for the Today card |
 | `binah/items.py` | importing items from the engine and `content/` (an upsert that keeps ratings) |
 | `binah/auth.py`, `binah/config.py`, `binah/db.py`, `binah/exporter.py`, `binah/cli.py` | the login and device tokens, paths and settings, the schema, the Markdown export, the command line |
-| `engine/` | the passage engine: `epub.py`, `mine.py`, `features.py`, `rate.py`, `export.py`, `purge.py` |
-| `web/` | `style.css` (both looks), `app.js` (routing, the sidebar and bottom bar, Today, Practice, Skills, the golden set, Settings), `play.js` (the games), `bench.js` (the benchmark) |
+| `engine/` | the passage engine: `epub.py`, `mine.py`, `features.py`, `rate.py`, `export.py`, `purge.py`, and Write's extractor, `write_epub.py` and `write_extract.py` |
+| `web/` | `style.css` (both looks), `app.js` (routing, the sidebar and bottom bar, Today, Practice, Skills, the golden set, Settings), `play.js` (the games), `bench.js` (the benchmark), and `write/`, Write's own page (see [Write](#write) below) |
 | `content/` | `technique.json`, `jam_topics.json`, and `table_topics.json` for Table Topics, which isn't built yet |
 | `mac/` | the native Mac app (SwiftUI over [API.md](API.md)), with its own README |
 | `android/` | the Android app, native Kotlin and Jetpack Compose over the JSON API, with its own README |
 | `deploy/` | systemd user units for the server and the nightly run |
 | `demo/` | the public taste: Technique or Fair Move? played entirely in the browser (`index.html`, `demo.js`, `demo.css`, `shots/`) |
-| `tools/` | content and icon tools, the demo builder, a speech smoke test, a race check, and the release script |
+| `tools/` | content and icon tools, Write's library builder, the demo builder, a speech smoke test, a race check, and the release script |
 
 ## Running it from source
 
@@ -82,10 +83,29 @@ A fresh folder starts empty: set a password in it with `BINAH_STATE=... python -
 - `tools/build_demo.py OUT_DIR` puts the public taste together: `demo/`, the app's `style.css` with its font paths made relative, the fonts, the icon and `content/technique.json`. Every file comes from the repo, with no server and nothing from the state folder, so the folder can be served as plain static files. Its screenshots live in `demo/shots/`.
 - `tools/release.sh X.Y.Z "notes"` cuts a release: it raises the version (Android's `versionCode` and `versionName`, which the Mac app follows), tags it, builds the signed APK and the Mac app on a Mac from a fresh clone of the tag, refuses to go on if anything personal is in either, publishes both on GitHub Releases (Obtainium watches it), and updates `Casks/binah.rb` in [franz-rosenzweig/homebrew-tap](https://github.com/franz-rosenzweig/homebrew-tap). Where it builds and how it signs live in `tools/release.env`, which git leaves out. The APK is always signed with the same key and the Mac app with the same name-free certificate, or updates break.
 - `tools/check_races.py BASE STATE_DIR USER PASSWORD` hammers a sandbox (it refuses the live app) for two races that once broke the first load of a day and the read right after an answer: it should print zero failures for both.
+- `tools/write_corpus.py` builds Write's exercise library from the writing books in your Calibre library (the `write_books` setting) into `STATE/write/`. See [Your own server](server.md#writes-library).
 - `tools/test_speech.py` cuts a 60-second clip from any spoken-word file you have, re-encodes it the way browsers record, runs `transcribe()` on it, and checks that silent, empty and broken files behave.
+
+## Write
+
+Write is a page of its own at `/write/`, separate from the main web app, in `web/write/`, and like the rest it has no build step:
+
+| | |
+|---|---|
+| `index.html`, `write.css` | the page and its look, with the `shell-android` and `shell-mac` classes for the apps |
+| `js/core.js` | the views, focus mode, the sounds, the timer, keeping the screen awake, and talking to the apps |
+| `js/views.js` | the library and the Desk, the exercise, the page, After, and the three drills |
+| `js/ink.js`, `js/type.js` | the pen page and the keyboard page |
+| `js/rules.js` | the rule checks: the compromise part-of-speech tagger (loaded from jsDelivr), with word lists to fall back on |
+| `js/data.js` | the Shelf's list of books, how the library groups them, each exercise's rules, and the translation drill's Hebrew and its five public-domain translations |
+| `vendor/moshe/` | Moshe's ink engine, copied in from Moshe (the commit is in `FROM`), so a handwritten page is saved exactly as Moshe would save it |
+
+The exercise library itself is never in the repo. The server reads it from `STATE/write/corpus.json`, which `tools/write_corpus.py` builds with `engine/write_epub.py` and `engine/write_extract.py`. The extractor has one function per book, which finds the exercises by the book's own headings. To add a book, you write its function in `write_extract.py`, give it a line in `BOOKS` (and its rules in `RULES`) in `js/data.js`, and add its title to `BOOK_TITLES` in `binah/write.py`, which the Today card uses.
+
+To try Write in a sandbox, give the sandbox's `settings.json` a `write_pages_dir` of its own (never your real one) and a `write/corpus.json`, either built from your books or a small one of your own. The routes, and how the apps talk to the page, are in [API.md](API.md#write).
 
 ## The apps
 
-The page is the whole interface on the web. The Mac and Android apps are native and talk to the JSON API directly ([API.md](API.md)). Building and testing each one is in [mac/README.md](../mac/README.md) (`mac/build.sh`, `mac/selftest.sh`) and [android/README.md](../android/README.md) (`android/release.sh`, `android/check.sh BASE TOKEN`).
+The page is the whole interface on the web. The Mac and Android apps are native and talk to the JSON API directly ([API.md](API.md)), except for Write, which both show as the web page, signed in with the app's device token. Building and testing each one is in [mac/README.md](../mac/README.md) (`mac/build.sh`, `mac/selftest.sh`) and [android/README.md](../android/README.md) (`android/release.sh`, `android/check.sh BASE TOKEN`).
 
 Keep signing identities, team IDs, keystores and tokens out of the repo. It's public.

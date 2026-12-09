@@ -27,7 +27,7 @@
     // signed out: Binah's sign-in, then back here
     gone: (r) => { if (r.status === 401) { try { sessionStorage.setItem('binah.next', location.pathname + location.hash); } catch (e) { /* fine */ } location.href = '/'; } return r; },
     get: (u) => fetch(u).then((r) => api.gone(r)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
-    send: (method, u, body) => fetch(u, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => api.gone(r)).then((r) => (r.ok ? r.json() : r.json().then((j) => Promise.reject(j.error || r.status))))
+    send: (method, u, body) => fetch(u, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => api.gone(r)).then((r) => (r.ok ? r.json() : r.json().catch(() => ({})).then((j) => Promise.reject(j.detail || j.error || r.status))))
   };
   const short = (s, n) => { const w = (s || '').split(/\s+/); return w.length <= n ? s : w.slice(0, n).join(' ') + '…'; };
   function titleOf(e) { return e.title || short(e.prompt[0] || '', 12); }
@@ -371,7 +371,7 @@
     try {
       const page = await api.send('POST', '/api/write/pages', body);
       Pages.put(page);
-      if (P.mode === 'keys') { P.draft = ''; K.store.set('draft.' + e.id, ''); api.send('PUT', '/api/write/draft?ex=' + encodeURIComponent(e.id), { text: '' }).catch(() => {}); }
+      if (P.mode === 'keys') { clearTimeout(saveT); Type.set(''); P.draft = ''; K.store.set('draft.' + e.id, ''); api.send('PUT', '/api/write/draft?ex=' + encodeURIComponent(e.id), { text: '' }).catch(() => {}); }
       else Ink.clearPage();
       openAfter(page.path);
     } catch (err) { K.toast('Not saved: ' + err); }

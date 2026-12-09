@@ -50,4 +50,4 @@ A web page can only record on https or on `localhost`, so on a plain `http://` a
 
 Basically, if you can see the ring but nothing happens when you tap, it's the microphone permission or a plain http address, and one of the two settings above fixes it.
 
-<sub>Next: [Your own server](server.md) →</sub>
+<sub>Next: [Write](write.md) →</sub>

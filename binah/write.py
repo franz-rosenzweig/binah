@@ -22,6 +22,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
@@ -32,6 +33,11 @@ router = APIRouter(prefix='/api/write')
 DIR = config.STATE / 'write'
 EX_ID = re.compile(r'^[a-z]+-[A-Za-z0-9.\-]+$')
 LOCK = threading.Lock()
+
+
+def _now():
+    """The time where you live (the home_tz setting), as Binah's day goes: a page's date, Today's page."""
+    return datetime.now(ZoneInfo(config.settings().get('home_tz') or 'UTC')).replace(tzinfo=None)
 
 
 def pages_dir():
@@ -164,7 +170,7 @@ def page_body(rel):
 
 def save_page(p):
     ex, book, title = _ex(p.get('ex', '')), safe_name(p.get('bookTitle')), safe_name(p.get('title'))
-    now = datetime.now()
+    now = _now()
     folder = inside_pages(book)
     os.makedirs(folder, exist_ok=True)
     base = f'{now:%Y-%m-%d} {title}'
@@ -175,7 +181,7 @@ def save_page(p):
     fm = {'created': stamp, 'updated': stamp, 'kulmus': ex, 'book': p.get('bookTitle', ''), 'exercise': p.get('title', ''),
           'minutes': int(p.get('mins') or 0)}
     if p.get('revisit', True):
-        fm['revisit'] = (date.today() + timedelta(days=7)).isoformat()
+        fm['revisit'] = (_now().date() + timedelta(days=7)).isoformat()
     if p.get('mode') == 'pen':
         media = os.path.join(folder, '_media')
         os.makedirs(media, exist_ok=True)
@@ -202,7 +208,7 @@ def set_revisit(rel, when):
         fm['revisit'] = when
     else:
         fm.pop('revisit', None)
-    fm['updated'] = datetime.now().strftime('%Y-%m-%dT%H:%M')
+    fm['updated'] = _now().strftime('%Y-%m-%dT%H:%M')
     with open(path, 'w', encoding='utf-8') as f:
         f.write(fm_text(fm) + body)
     return page_info(rel)
@@ -351,7 +357,7 @@ def today_page(day=None):
         return None
     exs = data.get('exercises', [])
     by_id = {e['id']: e for e in exs}
-    d = day or date.today()
+    d = day or _now().date()
     pages = list_pages()
     today = next((p for p in pages if p['date'] == d.isoformat() and p['ex'] in by_id
                   and by_id[p['ex']]['book'] not in WARM_UPS), None)

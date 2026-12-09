@@ -9,6 +9,7 @@ Running your own copy of Binah means one Python process on a machine that stays 
 - **Python 3.12** on Linux or a Mac.
 - **The Claude Code CLI**, installed and logged in on the same machine with a Claude subscription, because every grade is a `claude -p` call on that subscription. Binah never needs an API key.
 - **A Calibre library** (optional) of EPUBs, which is what the five reading games are made from. Without it you get Technique or Fair Move? and Just a Minute, which ship with the code.
+- **Writing books in your Calibre library** (optional), as EPUBs, for Write's exercise library. See [Write's library](#writes-library) below.
 - **A little CPU** for speech. faster-whisper brings its own audio decoding, so there's no ffmpeg to install, and it downloads its model the first time someone speaks.
 
 ## Setting it up
@@ -37,6 +38,7 @@ Everything personal lives in one folder outside the code, `/srv/docker/binah` by
 | `engine/passages.db` | what the passage engine made from your own books |
 | `benchmark/` | the sealed benchmark forms, and the public-domain essays they're written from |
 | `audio/` | spoken answers, kept so a grade can be checked again |
+| `write/` | Write's exercise library (`corpus.json`), the writing books as plain text it was built from, and the pages in progress (`drafts.json` for typed pages, `ink/` for handwritten ones) |
 
 None of it goes into git, and none of it is ever served publicly. Basically, the code is something you can share, and the state folder is something you never do.
 
@@ -55,6 +57,9 @@ None of it goes into git, and none of it is ever served publicly. Basically, the
 | `model_env_file` | a `.env` file whose `CLAUDE_MODEL=` line wins over `model`, so one setting can serve several tools |
 | `daily_grading_cap` | graded calls per day (default 60). Past it, the queue stops for the day and the rest are graded the next day |
 | `export_dir` | a folder for one dated Markdown file a day of what you write |
+| `write_pages_dir` | the folder Write saves finished pages into, as Markdown files (Moshe sheets), for example a folder in an Obsidian vault. Until it's set, Write can't save a page |
+| `write_books` | which Calibre book is which writing book, for Write's library, as `{"book id": Calibre id}` |
+| `kokoro_url`, `kokoro_voice` | the Kokoro voice server for Write's **Read aloud**, and its voice (default `af_heart`). With no address, Binah looks for a Docker container called `kokoro-tts` on the same machine |
 | `notify_cmd` | a command called as `notify TITLE TEXT` when someone keeps getting the password wrong |
 | `public_url` | your public address, which the widget and the menu bar link to |
 | `weekly_goal_days`, `rest_weekday`, `grading_tone` | the three things the app's own Settings page changes (it also changes the password and lists connected devices) |
@@ -72,6 +77,24 @@ With `calibre_dir` set, the passage engine measures every passage in your librar
 ```
 
 `mine.py --limit 5` is a quick test. The engine skips books that aren't in English for now, and any book matching your private terms, and the first full run took 25 Claude calls on my subscription. How it works, and what came out of my own library, is in [ENGINE.md](ENGINE.md).
+
+## Write's library
+
+Write's exercises come from your own writing books, the same way the reading games do. The extractor in [`engine/write_extract.py`](../engine/write_extract.py) knows a handful of particular writing books, with a function for each, because every book sets out its exercises its own way, and the book ids it knows are listed at the top of [`tools/write_corpus.py`](../tools/write_corpus.py). Each function finds the exercises by the book's own headings, so a different edition of a book may need its anchors changed.
+
+To build it, tell Binah which Calibre book is which in `write_books`, with `calibre_dir` set, and run the tool:
+
+```json
+"write_books": {"<book id>": 1234}
+```
+
+```sh
+.venv/bin/python -I tools/write_corpus.py
+```
+
+It turns each EPUB into plain text in `STATE/write/books/`, and then the extractor writes every exercise, with the book's text before and after it, into `STATE/write/corpus.json`. Binah notices the new file on its own, with no restart. Like the passages, all of it stays in the state folder and never goes into git. Without a library, Write's lists are empty (only the Shelf still shows its books), and Today has no Write card.
+
+Then set `write_pages_dir` to the folder the finished pages should go into, and Write is ready at `/write/`, behind the same sign-in. Give it a folder of its own, because Write reads every Markdown file under it to find its pages. If you'd like **Read aloud**, point `kokoro_url` at a [Kokoro](https://github.com/remsky/Kokoro-FastAPI) server (anything that answers OpenAI's `/v1/audio/speech`). Without one, the page uses the browser's own voice. What each part of Write does is in [Write](write.md), and its routes are in [API.md](API.md#write).
 
 ## The benchmark forms
 
@@ -105,7 +128,7 @@ Every Claude call goes through one wrapper, `binah/claude_cli.py`: `claude -p` w
 
 ## Backups
 
-`binah.db` is the record of everything you've answered. It's small, so copy it with the rest of the state folder in your nightly backup. Everything else can be rebuilt: the engine can re-mine, items can be re-imported, and forms can be written again.
+`binah.db` is the record of everything you've answered. It's small, so copy it with the rest of the state folder in your nightly backup. Everything else can be rebuilt: the engine can re-mine, items can be re-imported, forms can be written again, and Write's library can be built again from your books. Write's finished pages are in your own `write_pages_dir`, so back that folder up too, and the pages still in progress are in `write/` in the state folder.
 
 If something doesn't work, `binah.cli doctor` is the first thing to run, and after that, feel free to open an issue.
 

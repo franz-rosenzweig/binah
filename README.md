@@ -67,6 +67,7 @@ You can try one of the games, Technique or Fair Move?, at **[stuffs.tiresia.xyz/
 - **A passage engine** that goes through my own ebooks (a Calibre library) for good passages, measures every one with plain, checkable numbers, has Claude draft items from only the best candidates, and has a second model check them blind. Items from your own books stay in your own copy.
 - **Train on this.** A link or a passage can be sent from Android's share sheet or the Mac's Services menu. For now Binah only keeps what you send, and the nightly run doesn't turn it into items yet.
 - **What I write, as Markdown**, if I want it: one dated file a day in a folder I choose, like an Obsidian vault.
+- **Write**, a room for writing practice: the exercises from the writing books in my Calibre library, each with the author's own text around it, and a page to write each one on, by hand with pens that write like real ones or on the keyboard with the exercise's rules checked as I type. Every finished page goes into a folder I choose as Markdown, and Today has a card with the day's page.
 
 ## Screenshots
 
@@ -156,7 +157,7 @@ It's a native SwiftUI app, with every game, Binah's menus, today's edition in th
 The Android app is native too (Kotlin and Jetpack Compose), with a home-screen widget, Train on this in the share sheet, and the microphone. The signed APK is on the [Releases](https://github.com/franz-rosenzweig/binah/releases) page: add `https://github.com/franz-rosenzweig/binah` to [Obtainium](https://github.com/ImranR98/Obtainium) and it installs Binah and every new version. You can also build it from the repository with JDK 17 and the Android SDK (`cd android && ./release.sh`, with your own key). See [Install → Android](docs/install.md#the-android-app).
 
 ### Your own server
-You'll need Python 3.12 and the Claude Code CLI logged in on the same machine, because grading runs on your own Claude subscription. A Calibre library is optional, and it's what the reading games are made from. See [Running your own copy](docs/server.md).
+You'll need Python 3.12 and the Claude Code CLI logged in on the same machine, because grading runs on your own Claude subscription. A Calibre library is optional, and it's what the reading games and Write's exercises are made from. See [Running your own copy](docs/server.md).
 
 ## Documentation
 
@@ -164,6 +165,7 @@ Everything past this page is in the [docs](docs/README.md):
 
 - **Getting started:** [What is Binah?](docs/what-is-binah.md), [Why I made it](docs/why-i-made-it.md), [Install and devices](docs/install.md)
 - **Using Binah:** [The daily edition](docs/daily-edition.md), [The games](docs/games.md), [Ratings and the golden set](docs/ratings-and-golden-set.md), [The monthly benchmark](docs/benchmark.md), [Speaking](docs/speaking.md)
+- **Writing:** [Write](docs/write.md), [The library](docs/write-library.md), [Writing by hand](docs/write-by-hand.md), [Writing on the keyboard](docs/write-on-the-keyboard.md), [After the page](docs/write-after-the-page.md), [The drills](docs/write-drills.md)
 - **Running your own copy:** [Your own server](docs/server.md)
 - **Under the hood:** [Design](docs/DESIGN.md), [The passage engine](docs/ENGINE.md), [Operations](docs/OPERATIONS.md), [The API](docs/API.md), [Developing](docs/DEVELOPING.md)
 
@@ -175,7 +177,7 @@ Start with [What is Binah?](docs/what-is-binah.md)
 - **Web app:** vanilla JavaScript with no build step (`web/`), phone first, with a service worker so it opens without a connection. One stylesheet has two looks: Material 3 under 900px wide, and an Apple-like look with a sidebar everywhere else.
 - **Grading:** the Claude Code CLI (`claude -p`) on the owner's own subscription, through one small wrapper (`binah/claude_cli.py`), with tools, settings and session history switched off and a daily cap on graded calls.
 - **Speech:** faster-whisper on the server's CPU, with voice detection for pauses, and fillers and repeats counted by code. Claude gets the transcript and the numbers, never the audio.
-- **Apps:** native on both. The Mac app is SwiftUI and the Android app is Kotlin with Jetpack Compose, and both talk to the JSON API ([docs/API.md](docs/API.md)).
+- **Apps:** native on both. The Mac app is SwiftUI and the Android app is Kotlin with Jetpack Compose, and both talk to the JSON API ([docs/API.md](docs/API.md)). Write is the one web page inside them.
 
 ## Credits
 
@@ -183,6 +185,7 @@ Binah stands on these, with thanks:
 
 - [FastAPI](https://github.com/fastapi/fastapi) (MIT), [Uvicorn](https://github.com/encode/uvicorn) (BSD-3-Clause) and [python-multipart](https://github.com/Kludex/python-multipart) (Apache-2.0) for the server.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT), with [CTranslate2](https://github.com/OpenNMT/CTranslate2) (MIT), [PyAV](https://github.com/PyAV-Org/PyAV) (BSD-3-Clause), [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT), Hugging Face's [tokenizers](https://github.com/huggingface/tokenizers) and [huggingface_hub](https://github.com/huggingface/huggingface_hub) (Apache-2.0) and the [Silero VAD](https://github.com/snakers4/silero-vad) model (MIT), running OpenAI's [Whisper](https://github.com/openai/whisper) small.en model (MIT) for speech.
+- [compromise](https://github.com/spencermountain/compromise) (MIT) for Write's part-of-speech checks, and [perfect-freehand](https://github.com/steveruizok/perfect-freehand) (MIT) and [lz-string](https://github.com/pieroxy/lz-string) (MIT) inside the copy of Moshe's ink engine in `web/write/vendor/moshe`.
 - [wordfreq](https://github.com/rspeer/wordfreq) (Apache-2.0 code, CC BY-SA 4.0 data) for how rare a word is, in the passage engine.
 - The fonts in `web/fonts`, all under the SIL Open Font License 1.1: [Newsreader](https://fonts.google.com/specimen/Newsreader) by Production Type, [Figtree](https://fonts.google.com/specimen/Figtree) by Erik Kennedy, and [Frank Ruhl Libre](https://fonts.google.com/specimen/Frank+Ruhl+Libre) by Yanek Iontef. The icon's ב is drawn from Frank Ruhl Libre.
 - The [Gradle Wrapper](https://github.com/gradle/gradle) (Apache-2.0) in `android/`, and [fontTools](https://github.com/fonttools/fonttools) (MIT), [Brotli](https://github.com/google/brotli) (MIT) and [Pillow](https://github.com/python-pillow/Pillow) (MIT-CMU) for `tools/make_icons.py`.
