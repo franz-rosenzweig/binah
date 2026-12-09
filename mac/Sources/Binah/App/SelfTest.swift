@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import WebKit
 
 /// The self-test (selftest.sh): BINAH_SELFTEST=<folder>, with BINAH_BASE (a sandbox, never the real
 /// Binah) and BINAH_TOKEN (a device token there). It reads every endpoint the app reads and decodes
@@ -46,6 +47,19 @@ enum SelfTest {
             await pause(2.2)
             capture("room-\(r.rawValue)")
         }
+
+        // Write: the web view signed in with this Mac's device token, on the Desk, with the page's own
+        // links to Binah's other sections hidden (the sidebar has them)
+        model.go(.write)
+        await pause(1.5)
+        let w = await js(WriteWeb.shared.view, "[document.documentElement.className, location.pathname, document.querySelectorAll('#rows > *').length, getComputedStyle(document.querySelector('.sb-binah')).display].join('|')").split(separator: "|").map(String.init)
+        check(w.count == 4 && w[0].contains("shell-mac") && w[1] == "/write/" && (Int(w[2]) ?? 0) > 0 && w[3] == "none",
+              "Write signs in and shows the Desk", w.joined(separator: " | "))
+        await snapshot(WriteWeb.shared.view, "write-desk")
+        WriteWeb.shared.open("pen/king-1")
+        await pause(1.5)
+        await snapshot(WriteWeb.shared.view, "write-pen")
+        WriteWeb.shared.open("desk")
         for (game, ids) in picks.sorted(by: { $0.key < $1.key }) {
             model.go(.practice)
             model.path = [.play(game: game, ids: ids, day: nil, slot: nil)]
@@ -137,6 +151,23 @@ enum SelfTest {
     static func check(_ ok: Bool, _ what: String, _ detail: String = "") {
         log((ok ? "PASS  " : "FAIL  ") + what + (detail.isEmpty ? "" : "  [\(detail.prefix(300))]"))
         if !ok { failures += 1 }
+    }
+
+    /// A web page as its web view draws it (screencapture can't picture a window from an ssh session).
+    static func snapshot(_ v: WKWebView, _ name: String) async {
+        let png: Data? = await withCheckedContinuation { c in
+            v.takeSnapshot(with: nil) { img, _ in
+                c.resume(returning: img?.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0)?.representation(using: .png, properties: [:]) })
+            }
+        }
+        guard let png else { return log("INFO  couldn't picture \(name)") }
+        try? png.write(to: out.appendingPathComponent(name + ".png"))
+    }
+
+    static func js(_ v: WKWebView, _ script: String) async -> String {
+        await withCheckedContinuation { c in
+            v.evaluateJavaScript(script) { r, e in c.resume(returning: (r as? String) ?? "error: \(e?.localizedDescription ?? "no answer")") }
+        }
     }
 
     static func pause(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000)) }

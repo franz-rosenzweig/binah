@@ -18,10 +18,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
@@ -86,6 +88,7 @@ val tabs = listOf(
     Tab("today", "Today", Icons.Filled.CalendarToday, Icons.Outlined.CalendarToday),
     Tab("practice", "Practice", Icons.Filled.GridView, Icons.Outlined.GridView),
     Tab("skills", "Skills", Icons.Filled.BarChart, Icons.Outlined.BarChart),
+    Tab("write", "Write", Icons.Filled.Edit, Icons.Outlined.Edit),
     Tab("golden", "Golden set", Icons.Filled.Star, Icons.Outlined.StarOutline),
 )
 
@@ -115,15 +118,18 @@ fun Root(model: AppModel, pending: MutableState<String?>, selfTest: Boolean = fa
     val snack = remember { SnackbarHostState() }
     val entry by controller.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "today"
+    val write = (LocalContext.current as? xyz.tiresia.binah.app.MainActivity)?.write
+    // writing on the Write page, or its focus mode: the page has the screen to itself
+    val writing = route == "write" && write != null && (write.writing.value || write.focus.value)
     LaunchedEffect(model.toast) { model.toast?.let { snack.showSnackbar(it) } }
     LaunchedEffect(pending.value) {
-        pending.value?.let { r -> pending.value = null; if (r in listOf("today", "practice", "skills", "golden")) nav.tab(r) else if (r == "bench" || r == "settings") controller.navigate(r) }
+        pending.value?.let { r -> pending.value = null; if (r in listOf("today", "practice", "skills", "write", "golden")) nav.tab(r) else if (r == "bench" || r == "settings") controller.navigate(r) }
     }
     if (selfTest) LaunchedEffect(Unit) { SelfTest.run(nav) }
     Scaffold(
         snackbarHost = { SnackbarHost(snack) },
         bottomBar = {
-            if (tabs.any { it.route == route }) NavigationBar {
+            if (tabs.any { it.route == route } && !writing) NavigationBar {
                 tabs.forEach { t ->
                     NavigationBarItem(selected = route == t.route, onClick = { nav.tab(t.route) },
                                       icon = { Icon(if (route == t.route) t.on else t.off, null) }, label = { Text(t.title) })
@@ -135,6 +141,7 @@ fun Root(model: AppModel, pending: MutableState<String?>, selfTest: Boolean = fa
             composable("today") { TodayScreen(model, nav) }
             composable("practice") { PracticeScreen(model, nav) }
             composable("skills") { SkillsScreen(nav) }
+            composable("write") { if (write != null) WriteScreen(write, nav) }
             composable("golden") { GoldenScreen(nav) }
             composable("settings") { SettingsScreen(model, nav) }
             composable("bench") { BenchOverview(nav) }

@@ -18,6 +18,12 @@ struct TodayView: View {
                             SectionTitle(text: "Games")
                             GamesList(today: t)
                         }
+                        if let w = t.write {
+                            VStack(alignment: .leading, spacing: 8) {
+                                SectionTitle(text: "Write")
+                                WriteRow(write: w)
+                            }
+                        }
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .top, spacing: 16) { WeekSection(week: t.week); CountsSection(counts: t.counts) }
                             VStack(alignment: .leading, spacing: 24) { WeekSection(week: t.week); CountsSection(counts: t.counts) }

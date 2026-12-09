@@ -2,13 +2,14 @@ import SwiftUI
 
 /// The sidebar's rooms. Settings live in the Settings window (⌘,), as in any Mac app.
 enum Room: String, CaseIterable, Identifiable, Hashable {
-    case today, practice, skills, golden, bench
+    case today, practice, skills, write, golden, bench
     var id: String { rawValue }
     var title: String {
         switch self {
         case .today: return "Today"
         case .practice: return "Practice"
         case .skills: return "Skills"
+        case .write: return "Write"
         case .golden: return "Golden Set"
         case .bench: return "Benchmark"
         }
@@ -18,11 +19,13 @@ enum Room: String, CaseIterable, Identifiable, Hashable {
         case .today: return "calendar"
         case .practice: return "square.grid.2x2"
         case .skills: return "chart.bar"
+        case .write: return "square.and.pencil"
         case .golden: return "star"
         case .bench: return "flag"
         }
     }
     static let train: [Room] = [.today, .practice, .skills]
+    static let writing: [Room] = [.write]
     static let measure: [Room] = [.golden, .bench]
 }
 

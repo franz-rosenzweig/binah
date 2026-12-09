@@ -120,6 +120,10 @@ fun TodayScreen(model: AppModel, nav: Nav) {
         t.edition.recall?.takeIf { it.mark == null && it.reference != null }?.let { r -> item(key = "recall-${t.edition.day}") { RecallCard(r, model) } }
         item { SectionHead("Games") }
         item { GamesList(t, nav) }
+        t.write?.let { w ->
+            item { SectionHead("Write") }
+            item { WriteRow(w) { (nav.c.context as? xyz.tiresia.binah.app.MainActivity)?.write?.open(if (w.done) "pages" else "ex/${w.ex}"); nav.tab("write") } }
+        }
         item { WeekCard(t, model) }
         item { SectionHead("So far") }
         item { CountsCard(t) }
@@ -227,6 +231,26 @@ fun GameRow(s: Slot, t: TodayInfo, next: Boolean, shape: RoundedCornerShape, onC
                 (s.answered ?: 0) > 0 -> Text("${s.answered}/${s.items.size}", color = b.amber)
                 else -> Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
             }
+        },
+    )
+}
+
+/** Today's page in Write: it opens on the Write tab. */
+@Composable
+fun WriteRow(w: xyz.tiresia.binah.app.core.WriteToday, onClick: () -> Unit) {
+    val b = LocalBinah.current
+    ListItem(
+        modifier = Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        leadingContent = { PillarIcon("e") },
+        headlineContent = { Text(w.title.ifEmpty { "Today's page" }, fontWeight = FontWeight.Medium) },
+        supportingContent = { Text(w.book + (if (w.chapter.isNotEmpty()) " · ${w.chapter}" else ""), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        trailingContent = {
+            if (w.done) Row(Modifier.clip(RoundedCornerShape(8.dp)).background(b.goodContainer).padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Check, null, tint = b.onGoodContainer, modifier = Modifier.size(16.dp))
+                Text(" Written", color = b.onGoodContainer, style = MaterialTheme.typography.labelLarge)
+            } else Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         },
     )
 }

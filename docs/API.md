@@ -27,7 +27,8 @@ Any `401` means "sign in again". Errors are `{"detail": "a sentence a person can
   "counts": {"editions": 1, "answers": 3, "passages": 1, "arguments": 1, "minutes_spoken": 0.0, "active_weeks": 1},
   "ratings": {"gist": {"rating": 1180, "n": 1, "calibrating": true}},
   "skills": {"gist": {"name": "Gist", "pillar": "u"}},
-  "games": {"gist": {"name": "Gist & Infer", "skill": "gist", "lane": "graded", "minutes": 2, "blurb": "…"}}
+  "games": {"gist": {"name": "Gist & Infer", "skill": "gist", "lane": "graded", "minutes": 2, "blurb": "…"}},
+  "write": {"ex": "king-1", "title": "Situation, Not Plot", "book": "On Writing", "chapter": "Toolbox", "minutes": 20, "done": false}
 }
 ```
 
@@ -36,6 +37,7 @@ Any `401` means "sign in again". Errors are `{"detail": "a sentence a person can
 - `recall` is yesterday's passage, or `null`. Once it has a `mark`, don't show it again. `POST /api/today/recall` `{"answer": "what I remembered", "mark": "yes" | "partly" | "no"}`.
 - `GET /api/nav` → `{"today": {"done", "total"}, "golden": {"n", "target"}, "bench_due": false, "week": {"active", "goal"}, "rest_weekday": 5}`, for a sidebar or menu bar.
 - `GET /api/widget` is the at-a-glance version, for a home-screen widget or a menu bar ([below](#the-widget)).
+- `write` is today's page in [Write](#write), or `null` when there's no library of writing books. Each day it's from a different book, the first exercise in it not written yet; once a page has been written today, it's that one, with `"done": true`. Open it at `/write/#ex/<ex>` (or `/write/#pages` once it's done).
 
 ## Practice
 
@@ -126,6 +128,24 @@ Any `401` means "sign in again". Errors are `{"detail": "a sentence a person can
 - `POST /api/benchmark/{run}/finish` `{}` → `{"run", "results"}`. `results` has per-section `{"right", "of"}`, `discern` (`hits`, `of_tricks`, `false_alarms`, `of_fair`, `dprime`, `bias`), `brier`, `essay` (`words`, `grade`) and `talk` (`grade`). The essay and talk grades arrive later, so poll the next call until they're filled in, or show `{"failed": true}` as "couldn't grade".
 - `GET /api/benchmark/{run}` (after finishing) → `{"form" (with answers and explanations), "answers", "results", "started", "finished"}`, for the review. A form is never sat twice.
 
+## Write
+
+Write is its own page, `/write/` (the files in `web/write/`), with the exercises from the writing books you own and a page to write each one on, by pen or by keys. Finished pages are Markdown files in a folder you choose (the `write_pages_dir` setting), with the handwriting kept beside each one. Nothing from the books is in this repository: `tools/write_corpus.py` reads them from your Calibre library into `write/` in Binah's state.
+
+Everything here needs the cookie or a device token, like the rest of the API.
+
+- `GET /api/write/corpus` → `{"version", "exercises": [{"id", "book", "n", "title", "chapter", "prompt": ["…"], "parts", "before", "after", "material", "kind", "drill", …}]}`, the whole library at once (gzipped when the client takes it).
+- `GET /api/write/pages` → `[{"path", "ex", "book", "title", "date", "words", "mins", "mode" ("pen" | "keys"), "revisit", "svg"}]`, newest first. `POST /api/write/pages` saves a finished page, `{"ex", "title", "bookTitle", "mode", "text", "mins", "revisit"?, "svg"?, "ink"?}` → the same row for it.
+- `GET /api/write/page?path=` → that row, with `"text"` for a typed page. `PATCH /api/write/page` `{"path", "revisit": "2026-12-16" | null}` sets when to look at it again.
+- `GET /api/write/media?path=` is a page's handwriting as SVG.
+- `GET /api/write/draft?ex=` and `PUT /api/write/draft?ex=` `{"text"}` keep a typed page that isn't done yet; `GET`/`PUT /api/write/ink?ex=` do the same for a handwritten one (`{"strokes", "pages"}`).
+- `POST /api/write/speak` `{"text"}` → MP3 read aloud by Kokoro, when there is one (the `kokoro_url` setting).
+
+`GET /write/` with `Authorization: Bearer <device token>` answers with the browser cookie too, so an app can show the page in a web view signed in with its own token. The page knows it's in an app from the user agent (`BinahWrite (Android)` or `BinahWrite (Mac)`), and then talks to it:
+
+- the page calls `window.BinahShell.post(json)` (Android) or `webkit.messageHandlers.binah.postMessage(object)` (Mac) with `{"keepAwake": true|false}` while a page is open, `{"fullscreen": true|false}` for focus mode, and `{"view": "home" | "page" | "after" | …}` as it moves between its views;
+- the app calls `window.binahStylusButton(x, y)` for a click of the stylus's side button (the round pen menu, there), and `window.binahBack()` for Back, which answers `true` when the page stepped back itself.
+
 ## Settings and the rest
 
 - `GET /api/settings` → `{"weekly_goal_days", "rest_weekday" (0 = Monday … 6, or null), "grading_tone" ("soft" | "balanced" | "strict")}`; `POST /api/settings` with any of those.
@@ -154,4 +174,4 @@ Poll it gently: once when the widget is shown, at most every 15 minutes in the b
 
 ## Deep links
 
-The apps open `binah://go/<room>`, where a room is `today`, `practice`, `skills`, `golden`, `bench` or `settings`, for example `binah://go/practice`. On the web the same rooms are the page's hash routes (`/#practice`).
+The apps open `binah://go/<room>`, where a room is `today`, `practice`, `skills`, `write`, `golden`, `bench` or `settings`, for example `binah://go/practice`. On the web the same rooms are the page's hash routes (`/#practice`).

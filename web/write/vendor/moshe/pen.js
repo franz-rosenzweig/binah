@@ -1,4 +1,4 @@
-// Kulmus needs only this from Moshe's pen.js (the ink engine's lasso test).
+// Write needs only this from Moshe's pen.js (the ink engine's lasso test).
 export function inside(poly, x, y) {
   let ins = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

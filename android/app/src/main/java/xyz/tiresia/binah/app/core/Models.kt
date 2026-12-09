@@ -20,6 +20,17 @@ import kotlinx.serialization.json.contentOrNull
     val ratings: Map<String, Rating> = emptyMap(),
     val skills: Map<String, SkillMeta> = emptyMap(),
     val games: Map<String, GameMeta> = emptyMap(),
+    /** Today's page in Write, when there's a library (docs/API.md). */
+    val write: WriteToday? = null,
+)
+
+@Serializable data class WriteToday(
+    val ex: String,
+    val title: String = "",
+    val book: String = "",
+    val chapter: String = "",
+    val minutes: Int = 20,
+    val done: Boolean = false,
 )
 
 @Serializable data class Edition(val day: String, val slots: List<Slot> = emptyList(), val recall: Recall? = null, val finished: Boolean = false) {

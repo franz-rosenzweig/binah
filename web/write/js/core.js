@@ -152,6 +152,7 @@
       if (current && leave[current]) leave[current]();
       VIEWS.forEach((v) => { const el = $('#v-' + v); if (el) el.hidden = v !== name; });
       current = name;
+      toShell({ view: name });   // the apps give the page more room while it's being written on
       if (enter[name]) enter[name](opts || {});
       window.scrollTo(0, 0);
     };
@@ -182,7 +183,7 @@
         const d = document.documentElement;
         if (d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen().catch(() => {});
       } else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-      window.dispatchEvent(new Event('kulmus:layout'));
+      window.dispatchEvent(new Event('write:layout'));
     },
     reveal(side, ms) {
       if (!this.on) return;

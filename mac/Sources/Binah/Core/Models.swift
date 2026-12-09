@@ -12,6 +12,17 @@ struct TodayInfo: Decodable {
     let ratings: [String: Rating]
     let skills: [String: SkillMeta]
     let games: [String: GameMeta]
+    /// Today's page in Write, when there's a library (docs/API.md).
+    let write: WriteToday?
+}
+
+struct WriteToday: Decodable {
+    let ex: String
+    let title: String
+    let book: String
+    let chapter: String
+    let minutes: Int
+    let done: Bool
 }
 
 struct Edition: Decodable {

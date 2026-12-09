@@ -24,7 +24,7 @@ struct RootView: View {
         }
         .tint(Color.binah)
         .onOpenURL { url in
-            // binah://go/<route>: today, practice, skills, golden, bench, settings
+            // binah://go/<route>: today, practice, skills, write, golden, bench, settings
             guard url.scheme?.lowercased() == "binah", url.host?.lowercased() == "go" else { return }
             let route = url.pathComponents.dropFirst().first ?? "today"
             if route == "settings" { openSettings() } else { model.go(Room(rawValue: route) ?? .today) }
@@ -50,6 +50,9 @@ struct Sidebar: View {
         List(selection: Binding(get: { model.room }, set: { if let r = $0 { model.go(r) } })) {
             Section("Train") {
                 ForEach(Room.train) { r in row(r) }
+            }
+            Section("Write") {
+                ForEach(Room.writing) { r in row(r) }
             }
             Section("Measure") {
                 ForEach(Room.measure) { r in row(r) }
@@ -115,6 +118,7 @@ struct RoomView: View {
         case .today: TodayView()
         case .practice: PracticeView()
         case .skills: SkillsView()
+        case .write: WriteView()
         case .golden: GoldenView()
         case .bench: BenchOverview()
         }

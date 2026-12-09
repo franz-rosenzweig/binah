@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +23,7 @@ import xyz.tiresia.binah.app.platform.Shortcuts
 import xyz.tiresia.binah.app.platform.TodayWidget
 import xyz.tiresia.binah.app.ui.BinahTheme
 import xyz.tiresia.binah.app.ui.Root
+import xyz.tiresia.binah.app.ui.WriteHost
 
 /** The process: the API client's context. */
 /** The process: the API client's context, and the widget asking again when the phone is unlocked,
@@ -46,6 +48,23 @@ class MainActivity : ComponentActivity() {
     private val model: AppModel by viewModels()
     /** A room asked for from outside (the widget, a shortcut), for Root to go to. */
     val pending = mutableStateOf<String?>(null)
+    /** The Write tab's web view and what it needs from the window (ui/Write.kt). */
+    val write by lazy { WriteHost(this) }
+
+    // The stylus's side button, for the Write page while it's in front: the WebView doesn't pass it on.
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (write.inFront && write.stylus?.hover(ev) == true) return true
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val e = (if (write.inFront) write.stylus?.touch(ev) else null) ?: ev
+        try {
+            return super.dispatchTouchEvent(e)
+        } finally {
+            if (e !== ev) e.recycle()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

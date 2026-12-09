@@ -103,7 +103,7 @@
     surf = $('#inkSurface'); scroller = $('#inkScroll'); page = $('#inkPage'); svg = $('#inkSvg');
     gInk = $('#gInk'); gHi = $('#gHi'); gSel = $('#gSel'); live = $('#cvLive'); lx = live.getContext('2d');
     new ResizeObserver(() => resize()).observe(surf);
-    window.addEventListener('kulmus:layout', () => setTimeout(resize, 360));
+    window.addEventListener('write:layout', () => setTimeout(resize, 360));
     K.themeListeners.push(() => recolor());
     bindPointer();
     $('#addPage').addEventListener('click', () => { setPages(S.pages + 1); persist(); scroller.scrollBy({ top: S.H * 0.7, behavior: K.reduced() ? 'auto' : 'smooth' }); });

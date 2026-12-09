@@ -547,7 +547,7 @@ input[role="switch"]:checked::after { transform: translateX(18px); }
 .after-text p.now { background: var(--accent-soft); border-radius: 8px; box-shadow: 0 0 0 8px var(--accent-soft); }
 
 /* inside the Mac app: room for the window's buttons, top left */
-.shell-mac { --tb: 26px; }
+.shell-mac { --tb: 0px; }   /* Binah's Mac app puts the page below its toolbar */
 .shell-mac .sidebar { padding-top: calc(12px + var(--tb)); }
 .shell-mac .view:not(.view-home) { padding-top: calc(10px + var(--tb)); }
 .shell-mac .view-page.is-focus .bar { padding-top: calc(10px + var(--tb)); }
@@ -571,3 +571,7 @@ input[role="switch"]:checked::after { transform: translateX(18px); }
 }
 .shell-android .w-tabbar { display: none; }
 .shell-android .view-home { padding-bottom: 28px; }
+
+/* inside Binah's apps, their own sidebar and bar have Binah's other sections */
+.shell-android .sb-binah, .shell-mac .sb-binah { display: none; }
+.shell-android .sb-head, .shell-mac .sb-head { display: none; }

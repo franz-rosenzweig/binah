@@ -118,11 +118,15 @@
     const main = D.BOOKS.filter((b) => b.group === 'ex' && b.id !== 'kinder' && C.byBook.get(b.id));
     const nextIn = (b) => C.byBook.get(b.id).find((e) => !Pages.of(e.id).length);
     const firsts = main.map((_, i) => nextIn(main[(day + i) % main.length])).filter(Boolean);
+    // once a page has been written today, that's today's page (as on Binah's Today, binah/write.py)
+    const t0 = today(), mainIds = new Set(main.map((b) => b.id));
+    const written = Pages.all().find((p) => p.date === t0 && C.byId.get(p.ex) && mainIds.has(C.byId.get(p.ex).book));
     const warmList = C.byBook.get(day % 2 ? 'pillow' : 'kinder') || C.byBook.get('kinder') || [];
     const warm = warmList.length ? warmList[day % warmList.length] : null;
     const due = Pages.due()[0];
     return { date: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), he: hebrewDate(d),
-      page: firsts[0] && firsts[0].id, warm: warm && warm.id, revise: due && due.ex, next: firsts.slice(1, 4).map((e) => e.id) };
+      page: written ? written.ex : firsts[0] && firsts[0].id, warm: warm && warm.id, revise: due && due.ex,
+      next: (written ? firsts : firsts.slice(1)).slice(0, 3).map((e) => e.id) };
   }
   // the day of the Hebrew month in letters, י״ד בחשוון
   function hebrewDate(d) {
@@ -642,6 +646,7 @@
     const ex = arg ? C.byId.get(arg) : null;
     if (PLACES[w]) { if (K.current() !== 'home') K.show('home'); navTo(PLACES[w]); }
     else if (w === 'ex' && ex) { if (K.current() !== 'home') K.show('home'); navTo('book:' + ex.book); select(ex.id, true); if (phone.matches) level('detail'); }
+    else if ((w === 'pen' || w === 'keys') && ex && K.current() === 'home') startPage(ex.id, w);
   });
 
   /* ================= boot ================= */

@@ -362,7 +362,7 @@ def today_page(day=None):
     for e in exs:
         if e['book'] not in books and e['book'] not in WARM_UPS:
             books.append(e['book'])
-    n = d.toordinal()
+    n = (d - date(1970, 1, 1)).days       # as the Desk counts its days (web/write/js/views.js)
     for i in range(len(books)):
         b = books[(n + i) % len(books)]
         e = next((x for x in exs if x['book'] == b and x['id'] not in done), None)
