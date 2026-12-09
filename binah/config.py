@@ -10,6 +10,7 @@ which never goes into git:
     engine/         passages.db, the passage engine's output from your own books
     benchmark/      sealed benchmark forms you never practise on
     audio/          voice answers, kept so a grade can be re-checked
+    write/          Write: the exercise library from your writing books, and pages in progress
 
 Any setting can also come from an environment variable (BINAH_STATE, BINAH_PORT, ...).
 """
@@ -49,6 +50,13 @@ DEFAULTS = {
     "quick_model": "haiku",
     # Optional: write what you write to a folder of dated Markdown files (e.g. an Obsidian vault).
     "export_dir": "",
+    # Write: the folder finished pages go into, as Moshe sheets (e.g. a folder in an Obsidian vault).
+    "write_pages_dir": "",
+    # Write: the books the exercise library is built from, {book id: Calibre id} (tools/write_corpus.py).
+    "write_books": {},
+    # Write's Read aloud: a Kokoro server; empty finds a kokoro-tts container on this machine.
+    "kokoro_url": "",
+    "kokoro_voice": "af_heart",
     # Optional: a script called as `notify TITLE TEXT` for sign-in alerts.
     "notify_cmd": "",
     "public_url": "",

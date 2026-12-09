@@ -101,10 +101,10 @@ html:not(.m3) .rail:not([hidden]){display:flex;flex-direction:column;gap:16px;po
 .brand .he,.mark .he{font:700 18px/1 var(--he);color:var(--accent)}
 .navsec{display:flex;flex-direction:column;gap:2px}
 .navsec h2{font:600 11px/14px var(--ui);color:var(--ink-3);padding:0 8px 4px}
-.navsec button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:8px;font-size:13px;line-height:16px;color:var(--ink)}
-.navsec button:hover{background:var(--sep)}
-.navsec button[aria-current="page"]{background:var(--accent-tint);font-weight:600}
-.navsec button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.navsec button,.navsec a{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:8px;font-size:13px;line-height:16px;color:var(--ink)}
+.navsec button:hover,.navsec a:hover{background:var(--sep)}
+.navsec button[aria-current="page"],.navsec a[aria-current="page"]{background:var(--accent-tint);font-weight:600}
+.navsec button:focus-visible,.navsec a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .navsec svg{width:17px;height:17px;flex:none;color:var(--accent)}
 .navsec .nm{flex:1}
 .navsec .ct{font-size:11px;font-weight:500;color:var(--ink-3)}
@@ -115,13 +115,13 @@ html:not(.m3) .rail:not([hidden]){display:flex;flex-direction:column;gap:16px;po
 
 /* the bottom bar (Material) */
 .tabbar{display:none}
-.m3 .tabbar:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 8px calc(var(--safe-b) + 16px);background:var(--nav)}
-.tabbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-2)}
+.m3 .tabbar:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 8px calc(var(--safe-b) + 16px);background:var(--nav)}
+.tabbar button,.tabbar a{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink-2)}
 .tabbar .pill{width:56px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .2s}
 .tabbar svg{width:22px;height:22px}
-.tabbar button[aria-current="page"]{color:var(--ink);font-weight:600}
-.tabbar button[aria-current="page"] .pill{background:var(--accent-tint);color:var(--on-tonal)}
-.tabbar button:focus-visible .pill{outline:2px solid var(--accent)}
+.tabbar button[aria-current="page"],.tabbar a[aria-current="page"]{color:var(--ink);font-weight:600}
+.tabbar button[aria-current="page"] .pill,.tabbar a[aria-current="page"] .pill{background:var(--accent-tint);color:var(--on-tonal)}
+.tabbar button:focus-visible .pill,.tabbar a:focus-visible .pill{outline:2px solid var(--accent)}
 
 
 /* ── the page header: a 52px toolbar on desktop, a large title (or a top app bar in a game) on Material ── */

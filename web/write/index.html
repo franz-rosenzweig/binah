@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Write · Binah</title>
+<link rel="stylesheet" href="write.css">
+<style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-kulmus" viewBox="0 0 24 24"><path d="M20.5 2.5c-3.6 1.2-8.7 5.6-12.6 11.3L6 17.2l.8.8 3.4-1.9C16 12.2 20.4 7.1 21.5 3.5z" fill="currentColor"/><path d="M6.4 17.6 3 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M9.3 14.7l3.4-3.4" stroke="var(--pad)" stroke-width=".9" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.2L16.3 4.5a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.2 19z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 6.3l3.2 3.2" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.8" y="6" width="18.4" height="12" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 10h1M10 10h1M13.5 10h1M17 10h.5M7.5 14h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-hi" viewBox="0 0 24 24"><path d="M8.5 15.5 5 19h5.5l1.3-1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.5 15.5 7.8-11 4 3-8.5 10.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8.2 19.5 3.8 15a1.6 1.6 0 0 1 0-2.3l8.9-8.9a1.6 1.6 0 0 1 2.3 0l5 5a1.6 1.6 0 0 1 0 2.3l-7.7 8.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 9.8l6 6M8 19.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-lasso" viewBox="0 0 24 24"><ellipse cx="12.5" cy="9.5" rx="8" ry="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4"/><path d="M7 13.6c-1.6 1.4-1.7 3.4-.3 4.4 1.2.9 3 .3 3.3-1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9H14a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 9H10a5.5 5.5 0 0 0 0 11h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.8 9.6 17 19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="i-all" viewBox="0 0 24 24"><path d="M6 4.5h12M4.5 8h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3.5" y="11" width="17" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4v13H6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.5 3.5v4.5H18M9 12.5h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3.5 20.5h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="5" width="3.5" height="15.5" rx=".8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="7.5" width="3.5" height="13" rx=".8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m14.5 8.6 3.3-.9 3 12-3.3.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4.5v15" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-drill" viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="17.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.8 8.2 20 17.5M8.8 15.8 20 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-b-today" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></g></symbol>
+    <symbol id="i-b-practice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></g></symbol>
+    <symbol id="i-b-skills" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M12 20V5M19 20v-11"/></g></symbol>
+    <symbol id="i-b-golden" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></g></symbol>
+    <symbol id="i-b-bench" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></g></symbol>
+    <symbol id="i-b-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></g></symbol>
+    <symbol id="i-b-write" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></g></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+
+  <!-- ============ THE LIBRARY ============ -->
+  <section class="view view-home" id="v-home" data-view="home" aria-label="Library">
+    <div class="split" id="split" data-level="list">
+      <nav class="sidebar" id="sidebar" aria-label="Library">
+        <div class="sb-head">
+          <a class="brand" href="/#today"><b>binah</b><span class="he" lang="he">בינה</span></a>
+          <button class="icon-btn sm" id="themeBtn" type="button" aria-label="Dark" hidden><svg width="18" height="18" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        </div>
+        <h2 class="sb-sec">Train</h2>
+        <div class="sb-list" role="list">
+          <a class="sb-item" href="/#today"><svg width="20" height="20" aria-hidden="true"><use href="#i-b-today"/></svg><span>Today</span></a>
+          <a class="sb-item" href="/#practice"><svg width="20" height="20" aria-hidden="true"><use href="#i-b-practice"/></svg><span>Practice</span></a>
+          <a class="sb-item" href="/#skills"><svg width="20" height="20" aria-hidden="true"><use href="#i-b-skills"/></svg><span>Skills</span></a>
+        </div>
+        <h2 class="sb-sec">Write</h2>
+        <div class="sb-list" role="list">
+          <button class="sb-item" type="button" data-nav="today"><svg width="20" height="20" aria-hidden="true"><use href="#i-today"/></svg><span>Desk</span></button>
+          <button class="sb-item" type="button" data-nav="all"><svg width="20" height="20" aria-hidden="true"><use href="#i-all"/></svg><span>All Exercises</span><em id="cAll"></em></button>
+          <button class="sb-item" type="button" data-nav="pages"><svg width="20" height="20" aria-hidden="true"><use href="#i-doc"/></svg><span>My Pages</span><em id="cPages"></em></button>
+          <button class="sb-item" type="button" data-nav="revisit"><svg width="20" height="20" aria-hidden="true"><use href="#i-redo"/></svg><span>Revisit</span><em id="cRevisit"></em></button>
+          <button class="sb-item" type="button" data-nav="shelf"><svg width="20" height="20" aria-hidden="true"><use href="#i-shelf"/></svg><span>Shelf</span></button>
+        </div>
+        <h2 class="sb-sec">Books</h2>
+        <div class="sb-list" role="list" id="sbBooks"></div>
+        <h2 class="sb-sec">To Draft</h2>
+        <div class="sb-list sb-quiet" role="list" id="sbDraft"></div>
+        <h2 class="sb-sec">Measure</h2>
+        <div class="sb-list" role="list">
+          <a class="sb-item" href="/#golden"><svg width="20" height="20" aria-hidden="true"><use href="#i-b-golden"/></svg><span>Golden Set</span></a>
+          <a class="sb-item" href="/#bench"><svg width="20" height="20" aria-hidden="true"><use href="#i-b-bench"/></svg><span>Benchmark</span></a>
+          <a class="sb-item" href="/#settings"><svg width="20" height="20" aria-hidden="true"><use href="#i-b-settings"/></svg><span>Settings</span></a>
+        </div>
+      </nav>
+      <section class="listcol" id="listcol" aria-label="Exercises">
+        <header class="lc-head">
+          <button class="icon-btn sm lc-side" type="button" id="sideBtn" aria-label="Library"><svg width="20" height="20" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+          <button class="lc-back" type="button" id="lcBack"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg><span>Library</span></button>
+          <h1 id="lcTitle">Today</h1>
+          <p id="lcSub"></p>
+        </header>
+        <label class="search" for="search"><svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search</span><input id="search" type="search" placeholder="Search" autocomplete="off"></label>
+        <div class="rows" id="rows" role="listbox" aria-label="Exercises"></div>
+      </section>
+      <main class="detail" id="detail" aria-live="polite"></main>
+      <section class="shelfpane" id="shelfpane" hidden aria-label="Shelf"><div class="bookcase" id="bookcase"></div></section>
+    </div>
+    <nav class="w-tabbar" aria-label="Sections">
+      <a href="/#today"><span class="pill"><svg width="22" height="22" aria-hidden="true"><use href="#i-b-today"/></svg></span>Today</a>
+      <a href="/#practice"><span class="pill"><svg width="22" height="22" aria-hidden="true"><use href="#i-b-practice"/></svg></span>Practice</a>
+      <a href="/#skills"><span class="pill"><svg width="22" height="22" aria-hidden="true"><use href="#i-b-skills"/></svg></span>Skills</a>
+      <a href="#desk" aria-current="page"><span class="pill"><svg width="22" height="22" aria-hidden="true"><use href="#i-b-write"/></svg></span>Write</a>
+      <a href="/#golden"><span class="pill"><svg width="22" height="22" aria-hidden="true"><use href="#i-b-golden"/></svg></span>Golden set</a>
+    </nav>
+  </section>
+
+  <!-- ============ THE PAGE ============ -->
+  <section class="view view-page" id="v-page" data-view="page" aria-label="The page" hidden>
+    <header class="bar chrome" id="pageBar">
+      <button class="bar-back" type="button" data-go="home"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg>Library</button>
+      <div class="bar-title"><span id="pgTitle">Chastity</span><small id="pgWhere">Le Guin · Exercise Five</small></div>
+      <div class="bar-actions">
+        <div class="seg" role="group" aria-label="Write with">
+          <button type="button" id="modePen" aria-pressed="true"><svg width="18" height="18" aria-hidden="true"><use href="#i-pen"/></svg><span>Pen</span></button>
+          <button type="button" id="modeKeys" aria-pressed="false"><svg width="18" height="18" aria-hidden="true"><use href="#i-keys"/></svg><span>Keys</span></button>
+        </div>
+        <button type="button" class="icon-btn" id="aaBtn" aria-label="Page and typewriter" aria-expanded="false"><span class="aa">Aa</span></button>
+        <button type="button" class="clock" id="pgTimer" aria-label="Start the timer"><span id="pgClock">20:00</span></button>
+        <button type="button" class="icon-btn" id="focusBtn" aria-label="Focus mode" aria-pressed="false"><svg width="20" height="20" aria-hidden="true"><use href="#i-focus"/></svg></button>
+        <button type="button" class="btn btn-ink btn-sm" id="doneBtn">Done</button>
+      </div>
+    </header>
+
+    <div class="page-stage" id="pageStage">
+      <article class="sheet write-sheet" id="writeSheet">
+        <div class="fuse" aria-hidden="true"><i id="fuse"></i></div>
+        <button class="pcard" id="pcard" type="button" aria-expanded="true">
+          <span class="pcard-src" id="pcSrc">Le Guin · Steering the Craft · Exercise Five</span>
+          <span class="pcard-text" id="pcText">Write a paragraph to a page (200–350 words) of descriptive narrative prose without adjectives or adverbs. No dialogue.</span>
+        </button>
+
+        <div class="ink-surface" id="inkSurface" aria-label="The page. Write with the pen.">
+          <div class="ink-scroll" id="inkScroll">
+            <div class="ink-page" id="inkPage" data-paper="lined">
+              <svg class="ink-svg" id="inkSvg" viewBox="0 0 1000 1414" preserveAspectRatio="xMinYMin meet" aria-hidden="true">
+                <defs id="inkDefs"></defs>
+                <g class="g-hi" id="gHi"></g>
+                <g id="gInk"></g>
+                <g id="gSel"></g>
+              </svg>
+            </div>
+            <div class="ink-more"><button type="button" class="btn btn-tint btn-sm" id="addPage">Add Page</button></div>
+          </div>
+          <canvas class="cv-live" id="cvLive" aria-hidden="true"></canvas>
+          <div class="hover-ring" id="hoverRing" aria-hidden="true"></div>
+          <div class="lasso-bar" id="lassoBar" hidden>
+            <button type="button" id="lassoDel">Delete</button>
+            <button type="button" id="lassoDone">Done</button>
+          </div>
+          <p class="ink-hint" id="inkHint" hidden></p>
+        </div>
+
+        <div class="type-surface" id="typeSurface" hidden>
+          <div class="type-inner" id="typeInner">
+            <div class="mirror" id="mirror" aria-hidden="true"></div>
+            <svg class="marks" id="marks" aria-hidden="true"></svg>
+            <div class="margin-notes" id="marginNotes" aria-hidden="true"></div>
+            <label class="sr" for="typeArea">Your page</label>
+            <textarea id="typeArea" spellcheck="false" autocapitalize="sentences"></textarea>
+          </div>
+        </div>
+      </article>
+
+      <div class="pen-rail chrome" id="penRail" role="toolbar" aria-label="Pens" aria-orientation="vertical">
+        <button type="button" class="tool is-on" data-tool="pen" aria-label="Pen" aria-pressed="true"><span class="tool-nib" id="penNib"></span></button>
+        <button type="button" class="tool" data-tool="hi" aria-label="Highlighter" aria-pressed="false"><svg width="22" height="22" aria-hidden="true"><use href="#i-hi"/></svg></button>
+        <button type="button" class="tool" data-tool="eraser" aria-label="Eraser" aria-pressed="false"><svg width="22" height="22" aria-hidden="true"><use href="#i-eraser"/></svg></button>
+        <button type="button" class="tool" data-tool="lasso" aria-label="Lasso" aria-pressed="false"><svg width="22" height="22" aria-hidden="true"><use href="#i-lasso"/></svg></button>
+        <span class="rail-sep" aria-hidden="true"></span>
+        <div class="rail-inks" id="railInks"></div>
+        <span class="rail-sep" aria-hidden="true"></span>
+        <button type="button" class="tool" id="undoBtn" aria-label="Undo"><svg width="22" height="22" aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button type="button" class="tool" id="redoBtn" aria-label="Redo"><svg width="22" height="22" aria-hidden="true"><use href="#i-redo"/></svg></button>
+      </div>
+
+      <div class="pop pen-panel" id="penPanel" hidden role="dialog" aria-label="Pen settings">
+        <div class="pp-kinds" id="ppKinds"></div>
+        <label class="pp-row" for="ppSize"><span>Size</span><input type="range" id="ppSize" min="1" max="100"><output id="ppSizeOut">25</output></label>
+        <label class="pp-row" for="ppOpacity"><span>Opacity</span><input type="range" id="ppOpacity" min="10" max="100"><output id="ppOpOut">100</output></label>
+        <div class="pp-sample"><canvas id="ppSample" width="560" height="90" aria-hidden="true"></canvas></div>
+        <div class="pp-row pp-sound"><span>Sound</span><button type="button" id="soundBtn" class="toggle" aria-pressed="true"><svg width="18" height="18" aria-hidden="true"><use href="#i-sound"/></svg><span>On</span></button></div>
+      </div>
+
+      <div class="pop eraser-panel" id="eraserPanel" hidden role="dialog" aria-label="Eraser">
+        <div class="seg seg-full" role="group" aria-label="The eraser takes">
+          <button type="button" data-erase="stroke" aria-pressed="true">Whole strokes</button>
+          <button type="button" data-erase="area" aria-pressed="false">What it passes over</button>
+        </div>
+        <button type="button" class="btn btn-paper btn-sm" id="eraseAll">Erase the page</button>
+      </div>
+
+      <div class="pop aa-panel" id="aaPanel" hidden role="dialog" aria-label="Page and typewriter">
+        <div class="aa-group" id="paperGroup">
+          <span class="aa-label">Paper</span>
+          <div class="seg seg-full" role="group" aria-label="Paper">
+            <button type="button" data-paper="lined" aria-pressed="true">Lined</button>
+            <button type="button" data-paper="dotted" aria-pressed="false">Dotted</button>
+            <button type="button" data-paper="grid" aria-pressed="false">Grid</button>
+            <button type="button" data-paper="blank" aria-pressed="false">Blank</button>
+          </div>
+        </div>
+        <div class="aa-group">
+          <span class="aa-label">Highlight</span>
+          <div class="seg seg-full" role="group" aria-label="Typewriter highlight">
+            <button type="button" data-hl="off" aria-pressed="false">Off</button>
+            <button type="button" data-hl="line" aria-pressed="false">Line</button>
+            <button type="button" data-hl="sentence" aria-pressed="false">Sentence</button>
+            <button type="button" data-hl="para" aria-pressed="true">Paragraph</button>
+          </div>
+        </div>
+        <label class="aa-check" for="aaMarker">Line marker<input type="checkbox" role="switch" id="aaMarker"></label>
+        <label class="aa-check" for="aaFixed">Fixed scrolling<input type="checkbox" role="switch" id="aaFixed" checked></label>
+        <label class="aa-check" for="aaPencil">Check as I type<input type="checkbox" role="switch" id="aaPencil"></label>
+        <label class="aa-check" for="aaNoBack">No Backspace<input type="checkbox" role="switch" id="aaNoBack"></label>
+      </div>
+
+      <div class="round-menu" id="roundMenu" hidden role="dialog" aria-label="Round pen menu">
+        <button type="button" class="rm-center" id="rmCenter" aria-label="Next pen"><span class="tool-nib" id="rmNib"></span><small id="rmName">Kulmus</small></button>
+        <button type="button" class="rm-btn rm-undo" id="rmUndo" aria-label="Undo"><svg width="20" height="20" aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button type="button" class="rm-btn rm-redo" id="rmRedo" aria-label="Redo"><svg width="20" height="20" aria-hidden="true"><use href="#i-redo"/></svg></button>
+        <button type="button" class="rm-btn rm-minus" id="rmMinus" aria-label="Thinner">−</button>
+        <span class="rm-size" id="rmSize" aria-hidden="true"><i></i></span>
+        <button type="button" class="rm-btn rm-plus" id="rmPlus" aria-label="Thicker">+</button>
+        <div class="rm-colors" id="rmColors"></div>
+        <div class="rm-favs" id="rmFavs"></div>
+      </div>
+      <button type="button" class="round-corner chrome" id="roundCorner" aria-label="Round pen menu" hidden><span></span></button>
+      <div class="edge edge-top" data-edge="top" aria-hidden="true"></div>
+      <div class="edge edge-left" data-edge="left" aria-hidden="true"></div>
+      <div class="edge edge-right" data-edge="right" aria-hidden="true"></div>
+      <div class="edge edge-bottom" data-edge="bottom" aria-hidden="true"></div>
+    </div>
+
+    <footer class="rules-rail chrome" id="rulesRail" aria-label="The rules, as you go">
+      <div class="rr-words">
+        <span class="rr-num" id="rrWords">0</span>
+        <span class="rr-of" id="rrWordsNote">/ 200–350</span>
+        <span class="rr-gauge" aria-hidden="true"><i class="rr-band"></i><i class="rr-fill" id="rrFill"></i></span>
+      </div>
+      <div class="rr-rule" id="rrAdj"><span class="rr-dot"></span>Adjectives <b>0</b></div>
+      <div class="rr-rule" id="rrAdv"><span class="rr-dot"></span>Adverbs <b>0</b></div>
+      <div class="rr-rule" id="rrDlg"><span class="rr-dot"></span>Dialogue <b>none</b></div>
+      <div class="rr-rule rr-soft" id="rrTime" hidden><b>0</b></div>
+      <div class="rr-ink" id="rrInk" hidden></div>
+    </footer>
+  </section>
+
+  <!-- ============ AFTER THE PAGE ============ -->
+  <section class="view view-after" id="v-after" data-view="after" aria-label="After the page" hidden>
+    <header class="bar">
+      <button class="bar-back" type="button" data-go="home"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg>Library</button>
+      <div class="bar-title"><span id="afTitle">Chastity</span><small id="afMeta">201 words · 18 min</small></div>
+      <div class="bar-actions"><button type="button" class="btn btn-paper btn-sm" id="againBtn">Again</button></div>
+    </header>
+    <div class="two-col">
+      <article class="sheet after-sheet" id="afterSheet">
+        <div class="after-head">
+          <h2 class="after-title" id="afH">Chastity</h2>
+          <p class="after-src" id="afSrc">Le Guin · Exercise Five</p>
+        </div>
+        <div class="after-text" id="afterText"></div>
+
+      </article>
+      <aside class="side">
+        <div class="player">
+          <button type="button" class="play" id="readBtn" aria-label="Read it back"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <div><b>Read aloud</b></div>
+        </div>
+        <div class="checklist" id="afterRules"></div>
+        <div class="slip" id="afSlip"><span class="slip-head">From the book</span><div class="ex-text" id="afNotes"></div></div>
+        <div class="filed">
+          <span class="filed-tab">Moshe</span>
+          <span><b>Practice</b><small id="afFile">2026-10-25 Chastity.md</small></span>
+        </div>
+        <label class="ribbon-toggle" for="revisit"><input type="checkbox" id="revisit" checked><span><b>Revise in a week</b></span></label>
+        <button type="button" class="nextcard" id="afNext"></button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ CUT (Saunders, Appendix A) ============ -->
+  <section class="view view-cut" id="v-cut" data-view="cut" aria-label="The cutting drill" hidden>
+    <header class="bar">
+      <button class="bar-back" type="button" data-go="home"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg>Library</button>
+      <div class="bar-title"><span>Cut It in Half</span><small>Saunders · Appendix A</small></div>
+      <div class="bar-actions"><button type="button" class="clock" id="cutTimer" aria-label="Start the round"><span id="cutClock">5:00</span></button></div>
+    </header>
+    <div class="two-col">
+      <div class="col-main">
+        <article class="sheet cut-sheet">
+          <div class="cut-text" id="cutText"></div>
+        </article>
+        <div class="floor" aria-label="Cut words"><span class="floor-label">Cut</span><div class="floor-pile" id="floor"></div></div>
+      </div>
+      <aside class="side">
+        <div class="gauge-card">
+          <div class="gc-top"><span class="gc-num" id="cutLeft">0</span><span class="gc-of" id="cutOf">words left</span></div>
+          <div class="line-gauge" aria-hidden="true"><div class="lg-ticks" id="cutTicks"></div><i class="lg-half"></i><i class="lg-fill" id="cutFill"></i></div>
+          <span class="gc-note" id="cutNote"></span>
+        </div>
+        <div class="card-ruled">
+          <span class="cr-head" id="cutRound">Round 1</span>
+          <label for="cutWhat">What did I cut? Why?</label>
+          <textarea id="cutWhat" rows="3"></textarea>
+          <div class="better" role="group" aria-label="Is it better or worse?">
+            <button type="button" data-better="better" aria-pressed="false">Better</button>
+            <button type="button" data-better="worse" aria-pressed="false">Worse</button>
+          </div>
+          <button type="button" class="btn btn-ink btn-sm" id="cutNext">Next round</button>
+          <ol class="rounds" id="cutRounds"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ THE TYPE CASE (Saunders, Appendix B) ============ -->
+  <section class="view view-case" id="v-case" data-view="case" aria-label="Fifty words" hidden>
+    <header class="bar">
+      <button class="bar-back" type="button" data-go="home"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg>Library</button>
+      <div class="bar-title"><span>Fifty words</span><small>Saunders · Appendix B</small></div>
+      <div class="bar-actions"></div>
+    </header>
+    <div class="two-col case-cols">
+      <div class="col-main">
+        <article class="sheet galley">
+          <label class="sr" for="caseText">Your story</label>
+          <textarea id="caseText" class="galley-text" spellcheck="false"></textarea>
+          <div class="stick" aria-label="Words so far">
+            <div class="stick-bar"><i id="stickFill"></i><span class="stick-mark" aria-hidden="true"></span></div>
+            <span class="stick-num"><b id="stickNum">0</b> / 200</span>
+          </div>
+        </article>
+      </div>
+      <aside class="side">
+        <div class="typecase" id="typecase" aria-label="The case of fifty words">
+          <div class="tc-plate"><span>FIFTY</span><small id="tcCount">0 of 50</small></div>
+          <div class="tc-grid" id="tcGrid"></div>
+        </div>
+        <div class="nofit" id="nofit" hidden><b>Over fifty</b><div id="nofitList"></div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ CATALOGUE CARDS (Saunders, Appendix C) ============ -->
+  <section class="view view-cards" id="v-cards" data-view="cards" aria-label="The translation drill" hidden>
+    <header class="bar">
+      <button class="bar-back" type="button" data-go="home"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg>Library</button>
+      <div class="bar-title"><span>Five translations</span><small>Saunders · Appendix C</small></div>
+      <div class="bar-actions"><button type="button" class="btn btn-paper btn-sm" id="flipAll" aria-pressed="false">Turn over</button></div>
+    </header>
+    <div class="vellum">
+      <span class="vellum-ref">Song of Songs 2:11–12</span>
+      <p class="hebrew" dir="rtl" lang="he" id="hebrew"></p>
+      <p class="gloss" id="gloss" aria-live="polite"></p>
+    </div>
+    <div class="two-col">
+      <div class="col-main">
+        <ol class="catalog" id="catalog"></ol>
+      </div>
+      <aside class="side">
+        <div class="index-card mine">
+          <label for="mine" class="ic-head">Your version</label>
+          <textarea id="mine" rows="5"></textarea>
+          <small id="mineCount">0 words</small>
+        </div>
+        <div class="index-card">
+          <label for="honor" class="ic-head">What was I honoring?</label>
+          <textarea id="honor" rows="4"></textarea>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/compromise@14.14.0/builds/compromise.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/type.js"></script>
+<script src="js/views.js"></script>
+
+</body>
+</html>

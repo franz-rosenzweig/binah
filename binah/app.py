@@ -15,9 +15,9 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
-from . import auth, benchmark, config, db, edition, games, golden, grader, items, ratings
+from . import auth, benchmark, config, db, edition, games, golden, grader, items, ratings, write
 
 log = logging.getLogger(__name__)
 app = FastAPI(title='Binah', docs_url=None, redoc_url=None, openapi_url=None)
@@ -174,7 +174,8 @@ async def account(request: Request):
 @app.get('/api/today', dependencies=[Depends(user)])
 def today(c=Depends(conn, scope='function')):
     return {'edition': edition.get_edition(c), 'week': edition.week(c), 'counts': edition.counts(c),
-            'ratings': ratings.all_ratings(c), 'skills': games.SKILLS, 'games': games.GAMES}
+            'ratings': ratings.all_ratings(c), 'skills': games.SKILLS, 'games': games.GAMES,
+            'write': write.today_page()}
 
 
 @app.post('/api/today/recall', dependencies=[Depends(user)])
@@ -576,6 +577,35 @@ async def set_settings(request: Request):
         ch['grading_tone'] = b['grading_tone']
     s = config.save_settings(ch)
     return {k: s.get(k) for k in EDITABLE}
+
+
+# ── Write (binah/write.py): the API, and its page ──
+
+app.include_router(write.router, dependencies=[Depends(user)])
+
+
+@app.get('/write')
+def write_redirect():
+    return RedirectResponse('/write/', status_code=307)
+
+
+@app.get('/write/')
+def write_page(request: Request):
+    """The Write page. The apps open it in a web view with their device token, and that signs the
+    web view in with the browser cookie, since the page calls the API the way a browser does."""
+    page = HTMLResponse((config.WEB_DIR / 'write' / 'index.html').read_text())
+    h = request.headers.get('authorization', '')
+    if not auth.check_cookie(request.cookies.get(auth.COOKIE)) and h.lower().startswith('bearer '):
+        c = db.connect()
+        try:
+            ok = auth.check_device(c, h[7:].strip())
+            c.commit()
+        finally:
+            c.close()
+        if ok:
+            page.set_cookie(auth.COOKIE, auth.make_cookie(), max_age=auth.COOKIE_DAYS * 86400, httponly=True,
+                            samesite='lax', secure=is_https(request))
+    return page
 
 
 # ── static app ──

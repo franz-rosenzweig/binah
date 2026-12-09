@@ -49,6 +49,11 @@ const P = {
   e: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
   s: '<path d="M4 12h1M7.5 8v8M11 5v14M14.5 9v6M18 7v10M21 12h-1"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  write: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+  desk: '<path d="M4 6h16M4 6v12M20 6v12M7 10h10M7 14h6"/>',
+  pages: '<path d="M6.5 3.5h7.5l4 4v13H6.5z"/><path d="M13.5 3.5v4.5H18M9 12.5h6M9 16h6"/>',
+  revisit: '<path d="M15 14l5-5-5-5"/><path d="M19.5 9H10a5.5 5.5 0 0 0 0 11h3"/>',
+  shelf: '<path d="M3.5 20.5h17M6 5v15.5M9.5 5v15.5M13 8l3.5-1.5 3 13"/>',
   stop: '<rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" stroke="none"/>',
 };
 export const icon = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || ''}</svg>`;
@@ -65,8 +70,10 @@ export function bar({ title, sub = '', back = null, actions = '', kind = 'big' }
 
 // ── the frame: sidebar (desktop) and bottom bar (Material) ──
 const TRAIN = [['today', 'Today'], ['practice', 'Practice'], ['skills', 'Skills']];
+// Write is its own page (web/write/), so its places are links there.
+const WRITE = [['desk', 'Desk', 'write'], ['all', 'Exercises', 'write'], ['pages', 'My Pages', 'pages'], ['revisit', 'Revisit', 'revisit'], ['shelf', 'Shelf', 'shelf']];
 const MEASURE = [['golden', 'Golden Set'], ['bench', 'Benchmark'], ['settings', 'Settings']];
-const TABS = [['today', 'Today'], ['practice', 'Practice'], ['skills', 'Skills'], ['golden', 'Golden set']];
+const TABS = [['today', 'Today'], ['practice', 'Practice'], ['skills', 'Skills'], ['write', 'Write'], ['golden', 'Golden set']];
 
 function navCount(k) {
   const n = state.nav;
@@ -87,9 +94,11 @@ function chrome(on, current) {
   if (!on) return;
   const sec = (name, items) => `<div class="navsec"><h2>${name}</h2>${items.map(([k, n]) => `<button type="button" data-go="${k}" ${current === k ? 'aria-current="page"' : ''}>${icon(k)}<span class="nm">${n}</span>${navCount(k)}</button>`).join('')}</div>`;
   const n = state.nav;
-  $('#nav').innerHTML = sec('Train', TRAIN) + sec('Measure', MEASURE)
+  const write = `<div class="navsec"><h2>Write</h2>${WRITE.map(([k, n, ic]) => `<a href="/write/#${k}">${icon(ic === 'write' && k === 'desk' ? 'desk' : ic)}<span class="nm">${n}</span></a>`).join('')}</div>`;
+  $('#nav').innerHTML = sec('Train', TRAIN) + write + sec('Measure', MEASURE)
     + (n ? `<div class="wk">${weekRing(n.week)}<div><b>${n.week.active} of ${n.week.goal} days this week</b><span>${n.rest_weekday != null ? `${DAYS[n.rest_weekday]} is your rest day` : 'No rest day set'}</span></div></div>` : '');
-  $('#tabbar').innerHTML = TABS.map(([k, name]) => `<button type="button" data-go="${k}" ${current === k ? 'aria-current="page"' : ''}><span class="pill">${icon(k)}</span>${name}</button>`).join('');
+  $('#tabbar').innerHTML = TABS.map(([k, name]) => k === 'write' ? `<a href="/write/"><span class="pill">${icon('write')}</span>${name}</a>`
+    : `<button type="button" data-go="${k}" ${current === k ? 'aria-current="page"' : ''}><span class="pill">${icon(k)}</span>${name}</button>`).join('');
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { go(b.dataset.go); });
 }
 async function refreshNav(current) {
@@ -121,7 +130,12 @@ function signin() {
     <button class="btn" type="submit">Sign in</button><p class="err" id="err" hidden></p></form>`;
   $('#signin').onsubmit = async e => {
     e.preventDefault();
-    try { await api('/api/login', { body: { user: $('#u').value, password: $('#p').value } }); state.me = await api('/api/me'); go('today'); render(); }
+    try {
+      await api('/api/login', { body: { user: $('#u').value, password: $('#p').value } });
+      let next = null; try { next = sessionStorage.getItem('binah.next'); sessionStorage.removeItem('binah.next'); } catch { /* fine */ }
+      if (next && next.startsWith('/write/')) { location.href = next; return; }   // signed out on the Write page: back there
+      state.me = await api('/api/me'); go('today'); render();
+    }
     catch (err) { const el = $('#err'); el.hidden = false; el.textContent = err.message; }
   };
 }
@@ -200,7 +214,7 @@ async function today() {
   const c = t.counts;
   main.innerHTML = bar({ title: 'Today', sub: dateLine, actions: `${!ed.finished && nextSlot ? `<button class="btn d-only" type="button" id="contTop" style="margin:0">${PLAY}Continue Edition</button>` : ''}<button class="ibtn m-only" type="button" data-go2="settings" aria-label="Settings">${icon('settings')}</button>` })
     + `<div class="body">${hero}${recall}
-      <section class="sec"><h2>Games</h2><div class="list">${rows || '<p class="small" style="padding:14px">No items yet. Run the passage engine or import content.</p>'}</div></section>
+      <section class="sec"><h2>Games</h2><div class="list">${rows || '<p class="small" style="padding:14px">No items yet. Run the passage engine or import content.</p>'}</div></section>${writeRow(t.write)}
       <div class="two">
         <section class="sec"><h2 class="d-only">This week</h2><div class="card weekcard"><div class="days" aria-label="This week: ${w.active} of ${w.goal} days">${days}</div><div class="tot"><b>${w.active}/${w.goal}</b><span>days</span></div><p class="small">${w.active} of ${w.goal} days this week.${state.nav && state.nav.rest_weekday != null ? ` ${DAYS[state.nav.rest_weekday]} counts as on track.` : ''}</p></div></section>
         <section class="sec"><h2>So far</h2><div class="card counts"><div><b>${c.editions}</b><span>editions finished</span></div><div><b>${c.passages}</b><span>passages read</span></div><div><b>${c.arguments}</b><span>arguments weighed</span></div>
@@ -218,6 +232,13 @@ async function today() {
       $('#rcOut').querySelectorAll('[data-m]').forEach(b => b.onclick = async () => { await api('/api/today/recall', { body: { answer: $('#rcT').value, mark: b.dataset.m } }); toast('Noted. On to today.'); $('#recall').remove(); });
     };
   }
+}
+
+// Today's page in Write (binah/write.py today_page): the exercise opens on the Write page.
+function writeRow(w) {
+  if (!w) return '';
+  const right = w.done ? `<span class="ok">${icon('check', 'd-only')}${icon('tick', 'm-only')}written</span>` : `<span class="d-only">${w.minutes} min</span>${icon('chev', 'chev')}`;
+  return `<section class="sec"><h2>Write</h2><div class="list"><a class="li" href="/write/#${w.done ? 'pages' : 'ex/' + encodeURIComponent(w.ex)}">${sq('e')}<span class="li-t"><b>${esc(w.title || "Today's page")}</b><small>${esc(w.book)}${w.chapter ? ' · ' + esc(w.chapter) : ''}</small></span><span class="li-r">${right}</span></a></div></section>`;
 }
 
 // ── Practice ──

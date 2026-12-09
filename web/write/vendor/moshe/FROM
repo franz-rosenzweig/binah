@@ -1,0 +1,3 @@
+Moshe's ink engine (ink.js, with pen.js as a shim), from the Moshe repository at commit cf06e07.
+Moshe is by the same author as Binah, and this copy is part of Binah under Binah's licence.
+perfect-freehand (freehand.js) and lz-string (lzstring.js) keep their own MIT notices at the top of each file.
